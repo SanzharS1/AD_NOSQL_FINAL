@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Menu</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header>
+  <div><b>Menu</b></div>
+  <nav>
+    <a href="/index.html">Home</a>
+    <a href="/login.html">Login</a>
+    <a href="/restaurants.html">Restaurants</a>
+    <a href="/orders.html">My Orders</a>
+    <a href="/analytics.html">Analytics</a>
+    <a href="/admin-menu.html">Admin Menu Items</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <h3>Filter</h3>
+    <div class="row">
+      <select id="restaurantFilter"></select>
+    </div>
+    <p class="small">To create an order: login, add items to cart, click “Create order”.</p>
+  </div>
+
+  <div class="row">
+    <div style="flex:2; min-width:320px">
+      <div class="card">
+        <h3>Menu items</h3>
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <div style="flex:1; min-width:300px">
+      <div class="card">
+        <h3>Cart</h3>
+        <div id="cart"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="btnClearCart">Clear cart</button>
+          <button id="btnCreateOrder">Create order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/menu.js"></script>
+</body>
+</html>

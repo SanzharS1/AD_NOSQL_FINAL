@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>My Orders</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header>
+  <div><b>My Orders</b></div>
+  <nav>
+    <a href="/index.html">Home</a>
+    <a href="/login.html">Login</a>
+    <a href="/restaurants.html">Restaurants</a>
+    <a href="/menu.html">Menu</a>
+    <a href="/analytics.html">Analytics</a>
+    <a href="/admin-menu.html">Admin Menu Items</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnRefresh">Refresh</button>
+      <span class="small">Orders are loaded from <b>/api/v1/orders/my</b></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Orders list</h3>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/orders.js"></script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+openapi: 3.0.3
+info:
+  title: Food Delivery API
+  version: "1.0"
+  description: REST API for Mini Food Delivery / Cafe Orders project (MongoDB + Express).
+
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+
+tags:
+  - name: Auth
+  - name: Restaurants
+  - name: Menu Items
+  - name: Orders
+  - name: Analytics
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+
+    RegisterRequest:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          example: "Sanzhar Sabyrov"
+        email:
+          type: string
+          format: email
+          example: "sanzhar@mail.com"
+        password:
+          type: string
+          minLength: 6
+          example: "Password123!"
+        role:
+          type: string
+          description: Optional. role="admin" for demo/testing.
+          enum: [user, admin]
+          example: "user"
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, example: "sanzhar@mail.com" }
+        password: { type: string, example: "Password123!" }
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          type: object
+          properties:
+            id: { type: string }
+            fullName: { type: string }
+            email: { type: string }
+            role: { type: string }
+
+    Restaurant:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        city: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        deliveryFee: { type: number }
+        isOpen: { type: boolean }
+        createdBy: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    RestaurantCreate:
+      type: object
+      required: [name, city]
+      properties:
+        name: { type: string, example: "Coffee & Buns" }
+        city: { type: string, example: "Astana" }
+        address: { type: string, example: "Left Bank" }
+        phone: { type: string, example: "+7 700 000 00 00" }
+        deliveryFee: { type: number, example: 500 }
+        isOpen: { type: boolean, example: true }
+
+    RestaurantUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        city: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        deliveryFee: { type: number }
+        isOpen: { type: boolean }
+
+    IncFeeRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: number, example: 100 }
+
+    MenuItem:
+      type: object
+      properties:
+        _id: { type: string }
+        restaurantId: { type: string }
+        name: { type: string }
+        category: { type: string }
+        price: { type: number }
+        isAvailable: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    MenuItemCreate:
+      type: object
+      required: [restaurantId, name, price]
+      properties:
+        restaurantId: { type: string }
+        name: { type: string, example: "Cappuccino" }
+        category: { type: string, example: "Coffee" }
+        price: { type: number, example: 1200 }
+        isAvailable: { type: boolean, example: true }
+        tags:
+          type: array
+          items: { type: string }
+          example: ["coffee", "hot"]
+
+    MenuItemUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        category: { type: string }
+        price: { type: number }
+        isAvailable: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+
+    RemoveTagRequest:
+      type: object
+      required: [tag]
+      properties:
+        tag: { type: string, example: "hot" }
+
+    OrderItemInput:
+      type: object
+      required: [menuItemId, qty]
+      properties:
+        menuItemId: { type: string }
+        qty: { type: integer, example: 2 }
+
+    OrderCreate:
+      type: object
+      required: [restaurantId, items]
+      properties:
+        restaurantId: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItemInput" }
+        deliveryAddress: { type: string, example: "Astana, street 10" }
+
+    Order:
+      type: object
+      properties:
+        _id: { type: string }
+        userId: { type: string }
+        restaurantId: { type: string }
+        status: { type: string }
+        totalPrice: { type: number }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              _id: { type: string }
+              menuItemId: { type: string }
+              nameSnapshot: { type: string }
+              priceSnapshot: { type: number }
+              qty: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    AdminStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, example: "COOKING" }
+
+    AdminItemQtyUpdate:
+      type: object
+      required: [qty]
+      properties:
+        qty: { type: integer, example: 3 }
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: Email already used
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/v1/restaurants:
+    get:
+      tags: [Restaurants]
+      summary: List restaurants
+      parameters:
+        - in: query
+          name: city
+          schema: { type: string }
+        - in: query
+          name: isOpen
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: OK
+    post:
+      tags: [Restaurants]
+      summary: Create restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestaurantCreate" }
+      responses:
+        "201":
+          description: Created
+
+  /api/v1/restaurants/{id}:
+    get:
+      tags: [Restaurants]
+      summary: Get restaurant by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    patch:
+      tags: [Restaurants]
+      summary: Update restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RestaurantUpdate" }
+      responses:
+        "200": { description: OK }
+    delete:
+      tags: [Restaurants]
+      summary: Delete restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/restaurants/{id}/inc-fee:
+    patch:
+      tags: [Restaurants]
+      summary: Increase/decrease delivery fee (admin) ($inc)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IncFeeRequest" }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/menu-items:
+    get:
+      tags: [Menu Items]
+      summary: List menu items (pagination/filter/sort)
+      parameters:
+        - in: query
+          name: restaurantId
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: minPrice
+          schema: { type: number }
+        - in: query
+          name: maxPrice
+          schema: { type: number }
+        - in: query
+          name: isAvailable
+          schema: { type: boolean }
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [priceAsc, priceDesc, newest]
+        - in: query
+          name: page
+          schema: { type: integer, example: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, example: 10 }
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [Menu Items]
+      summary: Create menu item (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuItemCreate" }
+      responses:
+        "201": { description: Created }
+
+  /api/v1/menu-items/{id}:
+    get:
+      tags: [Menu Items]
+      summary: Get menu item by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    patch:
+      tags: [Menu Items]
+      summary: Update menu item (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuItemUpdate" }
+      responses:
+        "200": { description: OK }
+    delete:
+      tags: [Menu Items]
+      summary: Delete menu item (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/menu-items/{id}/remove-tag:
+    patch:
+      tags: [Menu Items]
+      summary: Remove tag from menu item (admin) ($pull)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemoveTagRequest" }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/orders:
+    post:
+      tags: [Orders]
+      summary: Create order (customer)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderCreate" }
+      responses:
+        "201": { description: Created }
+        "400":
+          description: Invalid payload / restaurant closed / menu item not available
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                RestaurantClosed:
+                  value:
+                    message: "Restaurant is closed. You cannot create an order."
+        "404":
+          description: Restaurant not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                RestaurantNotFound:
+                  value:
+                    message: "Restaurant not found"
+
+  /api/v1/orders/my:
+    get:
+      tags: [Orders]
+      summary: My orders (customer)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+
+  /api/v1/orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get order by id (customer/admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "403":
+          description: Forbidden (not your order)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      tags: [Orders]
+      summary: Delete order (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/orders/{id}/cancel:
+    patch:
+      tags: [Orders]
+      summary: Cancel my order (customer)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/orders/{id}/status:
+    patch:
+      tags: [Orders]
+      summary: Update order status (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminStatusUpdate" }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/orders/{id}/items/{itemId}:
+    patch:
+      tags: [Orders]
+      summary: Update order item qty (admin) (positional $)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminItemQtyUpdate" }
+      responses:
+        "200": { description: OK }
+
+  /api/v1/analytics/top-items:
+    get:
+      tags: [Analytics]
+      summary: Top selling items (aggregation) (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+
+  /api/v1/analytics/revenue-by-day:
+    get:
+      tags: [Analytics]
+      summary: Revenue grouped by day (aggregation) (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }

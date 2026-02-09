@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Menu Items</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header>
+  <div><b>Admin: Menu Items</b></div>
+  <nav>
+    <a href="/index.html">Home</a>
+    <a href="/login.html">Login</a>
+    <a href="/restaurants.html">Restaurants</a>
+    <a href="/menu.html">Menu</a>
+    <a href="/orders.html">My Orders</a>
+    <a href="/analytics.html">Analytics</a>
+    <a href="/admin-menu.html">Admin Menu Items</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <h3>Admin CRUD (requires admin token)</h3>
+    <form id="form" class="form-grid">
+      <input id="mid" placeholder="id (auto for edit)" disabled />
+      <select id="restaurantId"></select>
+      <input id="name" placeholder="name *" />
+      <input id="category" placeholder="category" />
+      <input id="price" placeholder="price * (number)" type="number" />
+      <input id="tags" placeholder="tags (comma separated)" />
+      <label class="row small" style="gap:6px">
+        <input type="checkbox" id="isAvailable" checked /> isAvailable
+      </label>
+      <div class="form-actions">
+        <button type="submit">Save</button>
+        <button type="button" id="btnReset">Reset</button>
+      </div>
+    </form>
+
+    <hr />
+
+    <div class="row">
+      <input id="removeTagValue" placeholder="tag to remove (for $pull)" />
+      <button id="btnRemoveTag">Remove tag from selected item ($pull)</button>
+    </div>
+
+    <div class="small">
+      Use this page to demonstrate: CRUD + advanced operator <b>$pull</b>.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0">Menu Items List</h3>
+      <button id="btnRefresh">Refresh</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/menuAdmin.js"></script>
+</body>
+</html>

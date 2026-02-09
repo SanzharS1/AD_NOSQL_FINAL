@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Analytics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header>
+  <div><b>Analytics (Admin)</b></div>
+  <nav>
+    <a href="/index.html">Home</a>
+    <a href="/login.html">Login</a>
+    <a href="/restaurants.html">Restaurants</a>
+    <a href="/menu.html">Menu</a>
+    <a href="/orders.html">My Orders</a>
+    <a href="/admin-menu.html">Admin Menu Items</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnLoad">Reload analytics</button>
+      <span class="small">Requires admin token (JWT).</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Top items</h3>
+    <pre id="topItems" class="small"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Revenue by day</h3>
+    <pre id="revenue" class="small"></pre>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/analytics.js"></script>
+</body>
+</html>
